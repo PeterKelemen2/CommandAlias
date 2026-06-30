@@ -1,0 +1,15 @@
+main: ${PACKAGE}.${NAME}
+name: ${NAME}
+version: "${VERSION}"
+api-version: "1.18"
+author: AUTHOR
+description: Lets players and console run configured command aliases that forward to real commands.
+commands:
+  commandalias:
+    description: Reloads the CommandAlias configuration.
+    usage: /<command> reload
+    permission: commandalias.reload
+permissions:
+  commandalias.reload:
+    description: Allows reloading the CommandAlias alias configuration
+    default: op

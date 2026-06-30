@@ -1,0 +1,6 @@
+# Maps a real command (no leading slash) to one or more alias trigger words.
+# "/<alias> <args...>" runs "/<real-command> <args...>" with arguments forwarded verbatim.
+aliases:
+  gamemode:
+    - gm
+    - gmode

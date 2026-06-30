@@ -3,6 +3,7 @@ package hu.petidev;
 import hu.petidev.alias.AliasCommandRegistrar;
 import hu.petidev.alias.AliasRegistry;
 import hu.petidev.command.ReloadCommand;
+import hu.petidev.listener.AliasTabCompleteListener;
 import java.io.File;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -21,6 +22,9 @@ public class CommandAlias extends JavaPlugin {
         new AliasCommandRegistrar(this, registry, getServer().getCommandMap());
     int count = registrar.reload();
     getLogger().info("Loaded " + count + " command alias(es).");
+
+    getServer().getPluginManager()
+        .registerEvents(new AliasTabCompleteListener(registry, getServer().getCommandMap()), this);
 
     PluginCommand reloadCommand = getCommand("commandalias");
     if (reloadCommand != null) {

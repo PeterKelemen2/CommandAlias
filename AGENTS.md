@@ -12,7 +12,7 @@ placeholders at build time from `group` in `build.gradle.kts` and `rootProject.n
 **Aliases are real, dynamically registered commands, not event interception.** An earlier
 version of this plugin intercepted raw chat input via `PlayerCommandPreprocessEvent` /
 `ServerCommandEvent` and cancelled+redispatched it. That worked functionally, but Minecraft
-clients only stop showing a typed command in red once the server's *known command list*
+clients only stop showing a typed command in red once the server's _known command list_
 includes it — interception alone never added anything to that list. Paper's API (unlike vanilla
 Bukkit) publicly exposes `Server#getCommandMap()`, so this plugin instead registers a real
 `org.bukkit.command.Command` per alias trigger — no reflection required, and tab-completion and
@@ -22,10 +22,23 @@ separate workarounds.
 **`hu.petidev.alias.AliasCommand`** is the registered `Command` implementation. It is
 constructed with a trigger label, the `AliasRegistry`, and the server's `CommandMap`.
 `execute()` resolves the real command via the registry and forwards via
-`Bukkit.dispatchCommand`, joining `args` back into a string; `tabComplete()` looks up the real
-command's own registered `Command` via the command map and delegates to its completer. It sets
-no permission of its own — `Bukkit.dispatchCommand` enforces the real command's permission when
-forwarding, so CommandAlias never needs its own permission nodes for aliases.
+`Bukkit.dispatchCommand`, joining `args` back into a string. It also overrides `tabComplete()`
+to delegate to the real command's own completer, but in practice that override is not reliably
+invoked by Paper's client suggestion pipeline for a dynamically (CommandMap-registered, not
+plugin.yml-declared) command — without further help, players got the default "suggest matching
+online player names" fallback instead. It sets no permission of its own — `Bukkit.dispatchCommand`
+enforces the real command's permission when forwarding, so CommandAlias never needs its own
+permission nodes for aliases.
+
+**`hu.petidev.listener.AliasTabCompleteListener`** is what actually makes tab-completion work
+correctly. It listens on Paper's `AsyncTabCompleteEvent`, which fires before the
+vanilla/Brigadier suggestion pipeline computes a result for a command. On a fully-typed alias
+label, it looks up the real command via the command map, delegates to its `tabComplete()`, sets
+the event's completions, and calls `setHandled(true)` to prevent the default fallback from ever
+running. `hu.petidev.alias.CommandLine` is the shared label/argument-splitting helper used here
+— it strips a leading slash, normalizes only the label/argument boundary, and preserves
+trailing/internal whitespace in the argument tail (needed so a trailing space correctly signals
+"start completing a new, empty argument").
 
 **`hu.petidev.alias.AliasCommandRegistrar`** owns the registration lifecycle: `reload()`
 unregisters the previously-registered `AliasCommand` instances, re-reads the alias config via
@@ -70,14 +83,17 @@ enforces it before `onCommand` runs — no redundant permission check inside the
 
 ## Testing conventions
 
-JUnit 5 + Mockito 5. Pure parsing/validation logic (`AliasConfig`) is tested without mocks,
-using real `YamlConfiguration` instances. File-backed classes (`AliasRegistry`) are tested
-against a real `@TempDir`. `AliasCommand` and `AliasCommandRegistrar` are tested with mocked
+JUnit 5 + Mockito 5. Pure parsing/validation logic (`AliasConfig`, `CommandLine`) is tested
+without mocks. File-backed classes (`AliasRegistry`) are tested against a real `@TempDir`.
+`AliasCommand` and `AliasCommandRegistrar` are tested with mocked
 `AliasRegistry`/`CommandMap`/`Plugin`, static-mocking `org.bukkit.Bukkit` where code calls
 `Bukkit.dispatchCommand`/`Bukkit.getOnlinePlayers`. The registrar's unregister-correctness test
 wires a real backing `Map` into a mocked `CommandMap#getKnownCommands()` (with a `doAnswer` that
 simulates `register()` actually inserting into it) specifically to catch the
-`getKnownCommands()`-removal regression described above.
+`getKnownCommands()`-removal regression described above. `AliasTabCompleteListener` is tested by
+constructing real `AsyncTabCompleteEvent` instances directly (it's a concrete class with no
+constructor side effects that need stubbing, unlike the legacy Bukkit command-preprocess events
+used in an earlier version of this plugin).
 
 Checkstyle (Google style, `maxWarnings = 0`) requires a Javadoc comment on every public class and
 method; SpotBugs runs as part of `build` as well.

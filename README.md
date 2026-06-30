@@ -56,9 +56,9 @@ that should run it. With the example above, `/gm survival` runs `/gamemode survi
 
 ## Commands
 
-| Command               | Description                                  | Permission           |
-|------------------------|-----------------------------------------------|-----------------------|
-| `/commandalias reload` | Reloads `aliases.yml` without a restart       | `commandalias.reload` (default: op) |
+| Command                | Description                             | Permission                          |
+| ---------------------- | --------------------------------------- | ----------------------------------- |
+| `/commandalias reload` | Reloads `aliases.yml` without a restart | `commandalias.reload` (default: op) |
 
 ## Building
 

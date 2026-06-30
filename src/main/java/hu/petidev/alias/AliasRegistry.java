@@ -3,8 +3,10 @@ package hu.petidev.alias;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import hu.petidev.config.AliasConfig;
 import java.io.File;
+import java.util.LinkedHashSet;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.logging.Logger;
 import org.bukkit.configuration.file.YamlConfiguration;
 
@@ -62,5 +64,14 @@ public class AliasRegistry {
    */
   public int size() {
     return aliases.size();
+  }
+
+  /**
+   * Returns a snapshot of the currently active alias triggers.
+   *
+   * @return the active alias triggers
+   */
+  public Set<String> triggers() {
+    return new LinkedHashSet<>(aliases.keySet());
   }
 }

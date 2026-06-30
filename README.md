@@ -43,13 +43,16 @@ that should run it. With the example above, `/gm survival` runs `/gamemode survi
   `/gm` gives the same "you do not have permission" response — there's nothing extra to grant.
 - **Console aliases work too**: typing `gm survival` (no leading slash) in the server console
   also resolves through the same alias list.
-- **Tab-completion is forwarded for arguments only**: once you've fully typed an alias label
-  (e.g. `/gm `), pressing Tab shows the real command's own suggestions (e.g. `survival`,
-  `creative`). Tab-completing a partial alias label itself (e.g. `/g`) won't suggest `gm`,
-  since that would require registering it as a real server command.
+- **Aliases are real, registered commands**: each alias is registered with the server, not just
+  intercepted from chat — so it never shows up red in chat as an "unrecognized" command, and
+  pressing Tab after it shows the real command's own argument suggestions (e.g. `survival`,
+  `creative` after `/gm `).
 - **Unknown real commands are not validated at startup**: if an alias points at a command that
   doesn't exist (a typo, or a plugin that hasn't loaded yet), running the alias just shows the
   normal "Unknown command" message when used — it won't block the plugin from starting.
+- **`/commandalias reload` updates already-connected players immediately**: it re-registers the
+  alias commands and resyncs every online player's command list, so renamed or removed aliases
+  stop being recognized without anyone needing to rejoin.
 
 ## Commands
 

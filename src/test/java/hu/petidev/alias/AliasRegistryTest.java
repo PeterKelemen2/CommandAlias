@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.util.Set;
 import java.util.logging.Logger;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -75,5 +76,13 @@ class AliasRegistryTest {
     int count = registry.reload();
     assertEquals(count, registry.size());
     assertEquals(2, registry.size());
+  }
+
+  @Test
+  void triggersReturnsCurrentActiveTriggerSet() throws IOException {
+    File file = write("aliases:\n  gamemode:\n    - gm\n    - gmode\n");
+    AliasRegistry registry = new AliasRegistry(file, LOGGER);
+    registry.reload();
+    assertEquals(Set.of("gm", "gmode"), registry.triggers());
   }
 }

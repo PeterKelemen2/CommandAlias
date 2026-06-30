@@ -6,7 +6,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import hu.petidev.alias.AliasRegistry;
+import hu.petidev.alias.AliasCommandRegistrar;
 import org.bukkit.command.CommandSender;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentMatchers;
@@ -15,10 +15,10 @@ import org.mockito.Mockito;
 class ReloadCommandTest {
 
   @Test
-  void reloadArgInvokesRegistryReloadAndMessagesSender() {
-    AliasRegistry registry = Mockito.mock(AliasRegistry.class);
-    when(registry.reload()).thenReturn(3);
-    ReloadCommand command = new ReloadCommand(registry);
+  void reloadArgInvokesRegistrarReloadAndMessagesSender() {
+    AliasCommandRegistrar registrar = Mockito.mock(AliasCommandRegistrar.class);
+    when(registrar.reload()).thenReturn(3);
+    ReloadCommand command = new ReloadCommand(registrar);
     CommandSender sender = Mockito.mock(CommandSender.class);
 
     boolean result = command.onCommand(
@@ -26,15 +26,15 @@ class ReloadCommandTest {
         new String[] {"reload"});
 
     assertTrue(result);
-    verify(registry).reload();
+    verify(registrar).reload();
     verify(sender).sendMessage(ArgumentMatchers.contains("3"));
   }
 
   @Test
   void reloadArgIsCaseInsensitive() {
-    AliasRegistry registry = Mockito.mock(AliasRegistry.class);
-    when(registry.reload()).thenReturn(0);
-    ReloadCommand command = new ReloadCommand(registry);
+    AliasCommandRegistrar registrar = Mockito.mock(AliasCommandRegistrar.class);
+    when(registrar.reload()).thenReturn(0);
+    ReloadCommand command = new ReloadCommand(registrar);
     CommandSender sender = Mockito.mock(CommandSender.class);
 
     boolean result = command.onCommand(
@@ -42,26 +42,26 @@ class ReloadCommandTest {
         new String[] {"RELOAD"});
 
     assertTrue(result);
-    verify(registry).reload();
+    verify(registrar).reload();
   }
 
   @Test
   void missingArgReturnsFalseForUsageMessage() {
-    AliasRegistry registry = Mockito.mock(AliasRegistry.class);
-    ReloadCommand command = new ReloadCommand(registry);
+    AliasCommandRegistrar registrar = Mockito.mock(AliasCommandRegistrar.class);
+    ReloadCommand command = new ReloadCommand(registrar);
     CommandSender sender = Mockito.mock(CommandSender.class);
 
     boolean result = command.onCommand(
         sender, Mockito.mock(org.bukkit.command.Command.class), "commandalias", new String[] {});
 
     assertFalse(result);
-    verify(registry, never()).reload();
+    verify(registrar, never()).reload();
   }
 
   @Test
   void unknownSubcommandReturnsFalse() {
-    AliasRegistry registry = Mockito.mock(AliasRegistry.class);
-    ReloadCommand command = new ReloadCommand(registry);
+    AliasCommandRegistrar registrar = Mockito.mock(AliasCommandRegistrar.class);
+    ReloadCommand command = new ReloadCommand(registrar);
     CommandSender sender = Mockito.mock(CommandSender.class);
 
     boolean result = command.onCommand(
@@ -69,6 +69,6 @@ class ReloadCommandTest {
         new String[] {"frobnicate"});
 
     assertFalse(result);
-    verify(registry, never()).reload();
+    verify(registrar, never()).reload();
   }
 }

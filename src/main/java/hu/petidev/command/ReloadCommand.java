@@ -1,6 +1,6 @@
 package hu.petidev.command;
 
-import hu.petidev.alias.AliasRegistry;
+import hu.petidev.alias.AliasCommandRegistrar;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -11,15 +11,15 @@ import org.jetbrains.annotations.NotNull;
  */
 public class ReloadCommand implements CommandExecutor {
 
-  private final AliasRegistry registry;
+  private final AliasCommandRegistrar registrar;
 
   /**
-   * Creates a reload command backed by the given alias registry.
+   * Creates a reload command backed by the given alias command registrar.
    *
-   * @param registry the registry to reload
+   * @param registrar the registrar to reload
    */
-  public ReloadCommand(AliasRegistry registry) {
-    this.registry = registry;
+  public ReloadCommand(AliasCommandRegistrar registrar) {
+    this.registrar = registrar;
   }
 
   @Override
@@ -29,7 +29,7 @@ public class ReloadCommand implements CommandExecutor {
     if (args.length != 1 || !args[0].equalsIgnoreCase("reload")) {
       return false;
     }
-    int count = registry.reload();
+    int count = registrar.reload();
     String message = "Reloaded " + count + " command alias(es).";
     sender.sendMessage(message);
     return true;
